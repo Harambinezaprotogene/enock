@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Node CRUD</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input, button { padding: 5px; margin: 5px; }
+        table { border-collapse: collapse; width: 60%; }
+        th, td { border: 1px solid #000; padding: 6px; }
+    </style>
+</head>
+<body>
+
+<h2>User CRUD (Node.js)</h2>
+
+<input type="hidden" id="id">
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<button onclick="saveUser()">Save</button>
+
+<br><br>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th><th>Name</th><th>Email</th><th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="users"></tbody>
+</table>
+
+<script>
+const API = '/users';
+
+function loadUsers() {
+    fetch(API)
+        .then(res => res.json())
+        .then(data => {
+            users.innerHTML = '';
+            data.forEach(u => {
+                users.innerHTML += `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.Name}</td>
+                    <td>${u.email}</td>
+                    <td>
+                        <button onclick="editUser(${u.id}, '${u.Name}', '${u.email}')">Edit</button>
+                        <button onclick="deleteUser(${u.id})">Delete</button>
+                    </td>
+                </tr>`;
+            });
+        });
+}
+
+function saveUser() {
+    const id = document.getElementById('id').value;
+    const user = {
+        Name: Name.value,
+        email: email.value
+    };
+
+    fetch(id ? API + '/' + id : API, {
+        method: id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(user)
+    }).then(() => {
+        id.value = '';
+        Name.value = '';
+        email.value = '';
+        loadUsers();
+    });
+}
+
+function editUser(id, name, email) {
+    document.getElementById('id').value = id;
+    document.getElementById('Name').value = Name;
+    document.getElementById('email').value = email;
+}
+
+function deleteUser(id) {
+    fetch(API + '/' + id, { method: 'DELETE' })
+        .then(loadUsers);
+}
+
+loadUsers();
+</script>
+
+</body>
+</html>
